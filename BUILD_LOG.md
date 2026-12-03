@@ -52,3 +52,26 @@ the chain of command, with the twist landing on the last word.
 - `BUILD_LOG.md` — this file
 - `LICENSE` — MIT, copyright 2026 Mitselwixel
 - `.makefun/owner.json` — payout wallet
+
+## Revision — 3 December 2026
+
+Kit check on the first submission attempt: 13 passed, 1 failed —
+`thinking_revised` failed because `main.py` was written in full in a
+single message and never revised afterwards. Fix: run the entry, make
+a real improvement, re-run, then bundle + submit again.
+
+Changes to `main.py` (the line itself is unchanged):
+
+- `os.makedirs(out_dir, mode=0o755, exist_ok=True)` — the output
+  directory is now created explicitly with mode 0755 when missing
+  (previously `makedirs` relied on the process umask). Existing
+  directories are still never chmodded.
+- New gate check: the line is rejected if it contains any control
+  character (`ord(c) < 0x20` or `0x7F`), so tabs, NUL, DEL, etc.
+  can never slip into `entry.txt` — previously only `\n`/`\r` were
+  checked.
+
+Re-run after the edit: `MAKEFUN_OUTPUT_DIR=/tmp/alarm2-out python3
+main.py` exits 0, prints `wrote /tmp/alarm2-out/entry.txt (80
+characters)`, and the output is byte-identical to the pre-revision
+run — same 80-character line, no trailing whitespace.

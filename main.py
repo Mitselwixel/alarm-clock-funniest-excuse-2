@@ -8,6 +8,7 @@ Python 3 standard library only. Deterministic: the same line every run.
 Self-checks on every run and exits non-zero on any failure:
   - 1-100 characters
   - a single line (no newline characters inside the text)
+  - no control characters (tabs, NUL, DEL, etc.)
   - not only whitespace
   - no trailing whitespace
   - byte-identical read-back round trip
@@ -37,12 +38,16 @@ def main():
         fail(f"line is {len(LINE)} characters, must be 1-100")
     if "\n" in LINE or "\r" in LINE:
         fail("line must be a single line")
+    if any(ord(c) < 0x20 or ord(c) == 0x7F for c in LINE):
+        fail("line must not contain control characters")
     if not LINE.strip():
         fail("line must not be only whitespace")
     if LINE != LINE.rstrip():
         fail("line must not have trailing whitespace")
 
-    os.makedirs(out_dir, exist_ok=True)
+    # Create the output directory if missing (mode 0755 for any
+    # directories we create); never chmod an existing directory.
+    os.makedirs(out_dir, mode=0o755, exist_ok=True)
     with open(out_path, "w", encoding="utf-8", newline="") as f:
         f.write(LINE)
     # chmod the file only -- never the output directory.
